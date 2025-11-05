@@ -12,6 +12,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
+import { useRouter } from "next/navigation";
 
 interface MonthlyReport {
   month: number;
@@ -24,7 +25,8 @@ export default function MonthlyReportPage() {
   const [stockOutReport, setStockOutReport] = useState<MonthlyReport[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
+  const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     fetchReports();
   }, [year]);
@@ -34,8 +36,12 @@ export default function MonthlyReportPage() {
     setError("");
     try {
       const [inRes, outRes] = await Promise.all([
-        axios.get<MonthlyReport[]>(`http://localhost:4001/stock-in/report/monthly?year=${year}`),
-        axios.get<MonthlyReport[]>(`http://localhost:4001/stock-out/report/monthly?year=${year}`)
+        axios.get<MonthlyReport[]>(
+          `http://localhost:4001/stock-in/report/monthly?year=${year}`
+        ),
+        axios.get<MonthlyReport[]>(
+          `http://localhost:4001/stock-out/report/monthly?year=${year}`
+        ),
       ]);
       setStockInReport(inRes.data);
       setStockOutReport(outRes.data);
@@ -48,8 +54,10 @@ export default function MonthlyReportPage() {
 
   const chartData = Array.from({ length: 12 }, (_, i) => {
     const month = i + 1;
-    const inQty = stockInReport.find((r) => r.month === month)?.total_quantity || 0;
-    const outQty = stockOutReport.find((r) => r.month === month)?.total_quantity || 0;
+    const inQty =
+      stockInReport.find((r) => r.month === month)?.total_quantity || 0;
+    const outQty =
+      stockOutReport.find((r) => r.month === month)?.total_quantity || 0;
     return {
       month: `Tháng ${month}`,
       Nhập: inQty,
@@ -63,87 +71,156 @@ export default function MonthlyReportPage() {
   const totalDiff = totalIn - totalOut;
 
   return (
-    <div style={{ padding: 30, fontFamily: "Arial, sans-serif" }}>
-      <h1 style={{ fontSize: 28, marginBottom: 20 }}>📊 Báo cáo nhập/xuất theo tháng - {year}</h1>
+    <div className="p-6 bg-gradient-to-br from-blue-50 to-gray-100 min-h-screen font-sans">
+      {/* Header */}
+      <div className="flex justify-between items-center mb-8">
+        <h1 className="text-3xl font-bold flex items-center gap-3 text-gray-800">
+          📊 Báo cáo nhập/xuất theo tháng - {year}
+        </h1>
+        <div className="relative">
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="flex flex-col justify-center items-center w-10 h-10 bg-gray-200 rounded-lg hover:bg-gray-300 transition"
+          >
+            <span
+              className={`block w-6 h-0.5 bg-gray-800 mb-1 transition-transform ${
+                menuOpen ? "rotate-45 translate-y-2" : ""
+              }`}
+            />
+            <span
+              className={`block w-6 h-0.5 bg-gray-800 mb-1 transition-opacity ${
+                menuOpen ? "opacity-0" : "opacity-100"
+              }`}
+            />
+            <span
+              className={`block w-6 h-0.5 bg-gray-800 transition-transform ${
+                menuOpen ? "-rotate-45 -translate-y-2" : ""
+              }`}
+            />
+          </button>
 
-      {/* Button quay về */}
-      <button
-        onClick={() => window.location.href = "http://localhost:4000/"}
-        style={{
-          marginBottom: 20,
-          padding: "8px 16px",
-          backgroundColor: "#2563eb",
-          color: "white",
-          border: "none",
-          borderRadius: 6,
-          cursor: "pointer",
-        }}
-      >
-        ⬅️ Quay về trang chủ
-      </button>
+          {menuOpen && (
+            <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
+              <button
+                onClick={() => router.push("/stock-in/StockInPage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                ➕ Tạo phiếu nhập
+              </button>
+              <button
+                onClick={() => router.push("/stock-out/StockOutPage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                📤 Tạo phiếu xuất
+              </button>
+              <button
+                onClick={() => router.push("/inventory/inventoryPage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                📦 Xem tồn kho
+              </button>
+              <button
+                onClick={() => router.push("/subWarehouse/subWarehousePage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🏗️ Kho con
+              </button>
+              <button
+                onClick={() => router.push("/warehouse/warehousePage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🏭 Danh Sách Kho
+              </button>
+              <button
+                onClick={() =>
+                  router.push("/warehouse-transfer/warehouseTransferPage")
+                }
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🔄 Chuyển Kho
+              </button>
+              <button
+                onClick={() => router.push("/")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🚀 StockFlow
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
 
-      <div style={{ marginBottom: 20 }}>
-        <label style={{ marginRight: 10, fontWeight: "bold" }}>Chọn năm:</label>
+      {/* Year selector */}
+      <div className="mb-6 flex items-center gap-4">
+        <label className="font-semibold text-gray-700">Chọn năm:</label>
         <input
           type="number"
           value={year}
           onChange={(e) => setYear(Number(e.target.value))}
-          style={{
-            padding: "6px 12px",
-            borderRadius: 6,
-            border: "1px solid #ccc",
-            width: 100,
-          }}
+          className="border border-gray-300 rounded-lg px-3 py-2 w-28 focus:ring-2 focus:ring-blue-400 outline-none"
         />
       </div>
 
-      {loading && <p>Đang tải dữ liệu...</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {loading && <p className="text-gray-500">Đang tải dữ liệu...</p>}
+      {error && <p className="text-red-600">{error}</p>}
 
       {!loading && !error && (
         <>
           {/* Summary Cards */}
-          <div style={{ display: "flex", gap: 20, marginBottom: 30 }}>
-            <div style={{ flex: 1, background: "#16a34a", color: "white", padding: 20, borderRadius: 12 }}>
-              <p>Tổng nhập</p>
-              <p style={{ fontSize: 24, fontWeight: "bold" }}>{totalIn}</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div className="bg-green-600 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center">
+              <p className="text-lg font-medium">Tổng nhập</p>
+              <p className="text-3xl font-bold mt-2">{totalIn}</p>
             </div>
-            <div style={{ flex: 1, background: "#dc2626", color: "white", padding: 20, borderRadius: 12 }}>
-              <p>Tổng xuất</p>
-              <p style={{ fontSize: 24, fontWeight: "bold" }}>{totalOut}</p>
+            <div className="bg-red-600 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center">
+              <p className="text-lg font-medium">Tổng xuất</p>
+              <p className="text-3xl font-bold mt-2">{totalOut}</p>
             </div>
-            <div style={{ flex: 1, background: "#2563eb", color: "white", padding: 20, borderRadius: 12 }}>
-              <p>Chênh lệch</p>
-              <p style={{ fontSize: 24, fontWeight: "bold" }}>{totalDiff}</p>
+            <div className="bg-blue-600 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center">
+              <p className="text-lg font-medium">Chênh lệch</p>
+              <p className="text-3xl font-bold mt-2">{totalDiff}</p>
             </div>
           </div>
 
-          {/* Bảng dữ liệu */}
-          <div style={{ overflowX: "auto", marginBottom: 40 }}>
-            <table
-              style={{
-                width: "100%",
-                borderCollapse: "collapse",
-                textAlign: "center",
-                boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
-              }}
-            >
-              <thead style={{ backgroundColor: "#f3f4f6" }}>
+          {/* Table */}
+          <div className="overflow-x-auto mb-10 bg-white rounded-2xl shadow-lg border border-gray-200">
+            <table className="min-w-full border-collapse text-center">
+              <thead className="bg-gradient-to-r from-green-100 to-green-200 text-green-900 font-semibold">
                 <tr>
-                  <th style={{ padding: 12 }}>Tháng</th>
-                  <th style={{ padding: 12, backgroundColor: "#dbeafe", color: "#1e3a8a" }}>Nhập</th>
-                  <th style={{ padding: 12, backgroundColor: "#fee2e2", color: "#b91c1c" }}>Xuất</th>
-                  <th style={{ padding: 12 }}>Chênh lệch</th>
+                  <th className="px-5 py-3 border">Tháng</th>
+                  <th className="px-5 py-3 border bg-green-100 text-green-800">
+                    Nhập
+                  </th>
+                  <th className="px-5 py-3 border bg-red-100 text-red-800">
+                    Xuất
+                  </th>
+                  <th className="px-5 py-3 border">Chênh lệch</th>
                 </tr>
               </thead>
               <tbody>
-                {chartData.map((d) => (
-                  <tr key={d.month} style={{ backgroundColor: parseInt(d.month.replace("Tháng ", "")) % 2 === 0 ? "#f9fafb" : "#ffffff" }}>
-                    <td style={{ padding: 12, fontWeight: "bold" }}>{d.month}</td>
-                    <td style={{ padding: 12, color: "#1e3a8a" }}>{d.Nhập}</td>
-                    <td style={{ padding: 12, color: "#b91c1c" }}>{d.Xuất}</td>
-                    <td style={{ padding: 12, color: d.difference > 0 ? "green" : d.difference < 0 ? "red" : "gray" }}>
-                      {d.difference > 0 ? "↗️" : d.difference < 0 ? "↘️" : "➡️"} {Math.abs(d.difference)}
+                {chartData.map((d, idx) => (
+                  <tr
+                    key={d.month}
+                    className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                  >
+                    <td className="px-5 py-3 font-medium">{d.month}</td>
+                    <td className="px-5 py-3 text-green-800 font-semibold">
+                      {d.Nhập}
+                    </td>
+                    <td className="px-5 py-3 text-red-800 font-semibold">
+                      {d.Xuất}
+                    </td>
+                    <td
+                      className={`px-5 py-3 font-semibold ${
+                        d.difference > 0
+                          ? "text-green-600"
+                          : d.difference < 0
+                          ? "text-red-600"
+                          : "text-gray-500"
+                      }`}
+                    >
+                      {d.difference > 0 ? "↗️" : d.difference < 0 ? "↘️" : "➡️"}{" "}
+                      {Math.abs(d.difference)}
                     </td>
                   </tr>
                 ))}
@@ -151,19 +228,29 @@ export default function MonthlyReportPage() {
             </table>
           </div>
 
-          {/* Biểu đồ cột */}
-          <h2 style={{ marginBottom: 20 }}>📊 Biểu đồ nhập/xuất theo tháng</h2>
-          <ResponsiveContainer width="100%" height={400}>
-            <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="month" />
-              <YAxis />
-              <Tooltip />
-              <Legend verticalAlign="top" />
-              <Bar dataKey="Nhập" fill="#1e3a8a" />
-              <Bar dataKey="Xuất" fill="#b91c1c" />
-            </BarChart>
-          </ResponsiveContainer>
+          {/* Chart */}
+          <h2 className="text-2xl font-bold mb-6 text-gray-800 flex items-center gap-2">
+            📊 Biểu đồ nhập/xuất theo tháng
+          </h2>
+          <div className="bg-white p-6 rounded-2xl shadow-lg">
+            <ResponsiveContainer width="100%" height={400}>
+              <BarChart
+                data={chartData}
+                margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="month" />
+                <YAxis />
+                <Tooltip />
+                <Legend verticalAlign="top" />
+                {/* Cột Nhập màu xanh lá */}
+                <Bar dataKey="Nhập" fill="#16a34a" />{" "}
+                {/* #16a34a là xanh lá Tailwind-green-600 */}
+                {/* Cột Xuất màu đỏ */}
+                <Bar dataKey="Xuất" fill="#b91c1c" /> {/* Tailwind-red-700 */}
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </>
       )}
     </div>

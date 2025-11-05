@@ -11,6 +11,7 @@ const InventoryPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [gotoPage, setGotoPage] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const itemsPerPage = 10;
   const router = useRouter();
 
@@ -60,7 +61,8 @@ const InventoryPage = () => {
     } else {
       pages.push(1, 2);
       if (currentPage > 3) pages.push("...");
-      if (currentPage > 2 && currentPage < totalPages - 1) pages.push(currentPage);
+      if (currentPage > 2 && currentPage < totalPages - 1)
+        pages.push(currentPage);
       if (currentPage < totalPages - 2) pages.push("...");
       pages.push(totalPages - 1, totalPages);
     }
@@ -68,44 +70,114 @@ const InventoryPage = () => {
   };
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen font-sans">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white p-8 font-sans">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-        <h1 className="text-2xl md:text-3xl font-bold text-gray-800 flex items-center gap-2">
-          📦 Tồn kho
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-800 flex items-center gap-3">
+          📦{" "}
+          <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-lg shadow-sm">
+            Quản lý tồn kho
+          </span>
         </h1>
-        <button
-          onClick={() => router.push("http://localhost:4000/")}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg shadow-md hover:bg-blue-700 transform hover:scale-105 transition"
-        >
-          ⬅ Quay lại Dashboard
-        </button>
+        <div className="relative">
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="flex flex-col justify-center items-center w-10 h-10 bg-gray-200 rounded-lg hover:bg-gray-300 transition"
+          >
+            <span
+              className={`block w-6 h-0.5 bg-gray-800 mb-1 transition-transform ${
+                menuOpen ? "rotate-45 translate-y-2" : ""
+              }`}
+            />
+            <span
+              className={`block w-6 h-0.5 bg-gray-800 mb-1 transition-opacity ${
+                menuOpen ? "opacity-0" : "opacity-100"
+              }`}
+            />
+            <span
+              className={`block w-6 h-0.5 bg-gray-800 transition-transform ${
+                menuOpen ? "-rotate-45 -translate-y-2" : ""
+              }`}
+            />
+          </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
+              <button
+                onClick={() => router.push("/stock-in/StockInPage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                ➕ Tạo phiếu nhập
+              </button>
+              <button
+                onClick={() => router.push("/stock-out/StockOutPage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                📤 Tạo phiếu xuất
+              </button>
+              <button
+                onClick={() => router.push("/")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🚀 StockFlow
+              </button>
+              <button
+                onClick={() => router.push("/subWarehouse/subWarehousePage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🏗️ Kho con
+              </button>
+              <button
+                onClick={() => router.push("/warehouse/warehousePage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🏭 Danh Sách Kho
+              </button>
+              <button
+                onClick={() =>
+                  router.push("/warehouse-transfer/warehouseTransferPage")
+                }
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🔄 Chuyển Kho
+              </button>
+              <button
+                onClick={() => router.push("/report/monthly")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                📊 Báo cáo tháng
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Search */}
-      <input
-        type="text"
-        placeholder="Tìm kiếm sản phẩm hoặc kho..."
-        value={searchTerm}
-        onChange={(e) => {
-          setSearchTerm(e.target.value);
-          setCurrentPage(1);
-        }}
-        className="w-full mb-6 px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 outline-none shadow-sm transition"
-      />
+      {/* Search Bar */}
+      <div className="relative mb-8 max-w-lg mx-auto w-full">
+        <input
+          type="text"
+          placeholder="🔍 Tìm kiếm sản phẩm hoặc kho..."
+          value={searchTerm}
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
+            setCurrentPage(1);
+          }}
+          className="w-full px-5 py-3 rounded-xl border border-gray-300 focus:ring-4 focus:ring-blue-300 outline-none shadow-sm transition placeholder-gray-400"
+        />
+      </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto shadow-xl rounded-xl bg-white animate-fadeIn">
+      {/* Table Container */}
+      <div className="overflow-x-auto bg-white shadow-2xl rounded-2xl border border-gray-100 animate-fadeIn">
         <table className="min-w-full border-collapse rounded-xl overflow-hidden">
-          <thead className="bg-gradient-to-r from-blue-100 to-blue-200 sticky top-0 z-10">
+          <thead className="bg-gradient-to-r from-blue-100 to-blue-200">
             <tr>
-              <th className="px-6 py-4 text-left text-gray-700 font-bold uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-gray-700 font-semibold uppercase tracking-wider">
                 Tên sản phẩm
               </th>
-              <th className="px-6 py-4 text-left text-gray-700 font-bold uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-gray-700 font-semibold uppercase tracking-wider">
                 Kho
               </th>
-              <th className="px-6 py-4 text-center text-gray-700 font-bold uppercase tracking-wider">
+              <th className="px-6 py-4 text-center text-gray-700 font-semibold uppercase tracking-wider">
                 Số lượng hiện có
               </th>
             </tr>
@@ -120,10 +192,10 @@ const InventoryPage = () => {
                   color = "text-red-600 font-bold";
                   icon = "❌";
                 } else if (item.quantity < 50) {
-                  color = "text-yellow-600";
+                  color = "text-yellow-600 font-semibold";
                   icon = "⚠️";
                 } else {
-                  color = "text-green-600";
+                  color = "text-green-600 font-semibold";
                 }
 
                 return (
@@ -135,7 +207,7 @@ const InventoryPage = () => {
                   >
                     <td className="px-6 py-4">{item.product}</td>
                     <td className="px-6 py-4">{item.warehouse}</td>
-                    <td className={`px-6 py-4 text-center font-semibold ${color}`}>
+                    <td className={`px-6 py-4 text-center ${color}`}>
                       {item.quantity} {icon}
                     </td>
                   </tr>
@@ -143,8 +215,11 @@ const InventoryPage = () => {
               })
             ) : (
               <tr>
-                <td colSpan={3} className="px-6 py-4 text-center text-gray-500">
-                  Không có dữ liệu tồn kho
+                <td
+                  colSpan={3}
+                  className="px-6 py-6 text-center text-gray-500 italic"
+                >
+                  Không có dữ liệu tồn kho 😔
                 </td>
               </tr>
             )}
@@ -153,10 +228,10 @@ const InventoryPage = () => {
       </div>
 
       {/* Pagination */}
-      <div className="flex flex-col md:flex-row justify-between items-center mt-6 gap-4">
+      <div className="flex flex-col md:flex-row justify-center items-center mt-8 gap-6 text-center">
         <div className="flex items-center space-x-2">
           <button
-            className="px-3 py-1 border rounded disabled:opacity-50 hover:bg-gray-200 transition"
+            className="px-3 py-1 border rounded-lg disabled:opacity-50 hover:bg-gray-200 transition"
             onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
           >
@@ -172,10 +247,10 @@ const InventoryPage = () => {
               <button
                 key={i}
                 onClick={() => setCurrentPage(page as number)}
-                className={`px-3 py-1 border rounded transition ${
+                className={`px-3 py-1 border rounded-lg transition-all duration-200 ${
                   currentPage === page
-                    ? "bg-blue-500 text-white shadow-md"
-                    : "hover:bg-gray-200"
+                    ? "bg-blue-600 text-white shadow-md"
+                    : "hover:bg-gray-100"
                 }`}
               >
                 {page}
@@ -184,8 +259,10 @@ const InventoryPage = () => {
           )}
 
           <button
-            className="px-3 py-1 border rounded disabled:opacity-50 hover:bg-gray-200 transition"
-            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+            className="px-3 py-1 border rounded-lg disabled:opacity-50 hover:bg-gray-200 transition"
+            onClick={() =>
+              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+            }
             disabled={currentPage === totalPages}
           >
             &gt;
@@ -195,7 +272,7 @@ const InventoryPage = () => {
         {/* Go to page */}
         <div className="flex items-center space-x-2 text-sm">
           <span>Đến trang</span>
-          <div className="flex items-center border rounded overflow-hidden">
+          <div className="flex items-center border rounded-lg overflow-hidden">
             <input
               type="number"
               value={gotoPage}
@@ -211,23 +288,6 @@ const InventoryPage = () => {
           </div>
         </div>
       </div>
-
-      {/* Tailwind animation */}
-      <style jsx>{`
-        @keyframes fadeIn {
-          0% {
-            opacity: 0;
-            transform: translateY(10px);
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        .animate-fadeIn {
-          animation: fadeIn 0.6s ease-out;
-        }
-      `}</style>
     </div>
   );
 };

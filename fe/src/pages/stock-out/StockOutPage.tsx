@@ -24,6 +24,8 @@ export default function StockOutPage() {
 
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
+
+  const [menuOpen, setMenuOpen] = useState(false);
   const itemsPerPage = 10;
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -80,7 +82,9 @@ export default function StockOutPage() {
           fetch(`http://localhost:4001/stock-out/${id}`, { method: "DELETE" })
         )
       );
-      setStockOuts(stockOuts.filter((s) => !selectedIds.includes(s.stock_out_id)));
+      setStockOuts(
+        stockOuts.filter((s) => !selectedIds.includes(s.stock_out_id))
+      );
       setSelectedIds([]);
     } catch (err) {
       alert("Xóa thất bại");
@@ -138,14 +142,17 @@ export default function StockOutPage() {
 
     return pageNumbers.map((p, idx) =>
       p === "..." ? (
-        <span key={idx} className="px-2">...</span>
+        <span key={idx} className="px-2">
+          ...
+        </span>
       ) : (
         <button
           key={idx}
           onClick={() => handlePageChange(Number(p))}
           style={{
             padding: "3px 8px",
-            border: Number(p) === currentPage ? "1px solid blue" : "1px solid gray",
+            border:
+              Number(p) === currentPage ? "1px solid blue" : "1px solid gray",
             backgroundColor: Number(p) === currentPage ? "#e0f0ff" : "#fff",
           }}
         >
@@ -159,144 +166,225 @@ export default function StockOutPage() {
   if (error) return <p className="p-4 text-red-500">Error: {error}</p>;
 
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold mb-4 text-center">Quản lý phiếu xuất kho</h1>
+    <div className="p-6 bg-gradient-to-br from-blue-50 to-gray-100 min-h-screen">
+      {/* Header */}
+      <div className="flex justify-between items-center mb-8 bg-white p-5 rounded-2xl shadow-md border border-gray-200">
+        <h1 className="text-4xl font-extrabold flex items-center gap-3">
+          <span className="text-5xl">📤</span>
+          <span className="bg-gradient-to-r from-blue-600 to-sky-400 bg-clip-text text-transparent drop-shadow-sm">
+            Quản lý phiếu xuất kho
+          </span>
+        </h1>
 
-      <div className="p-4">
-        {/* Nút quay lại */}
-        <button
-          className="mb-4 bg-gray-300 text-black px-3 py-2 rounded"
-          onClick={() => router.push("http://localhost:4000")}
+        {/* Hamburger Menu */}
+        <div className="relative">
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="flex flex-col justify-center items-center w-10 h-10 bg-gray-200 rounded-lg hover:bg-gray-300 transition"
+          >
+            <span
+              className={`block w-6 h-0.5 bg-gray-800 mb-1 transition-transform ${
+                menuOpen ? "rotate-45 translate-y-2" : ""
+              }`}
+            />
+            <span
+              className={`block w-6 h-0.5 bg-gray-800 mb-1 transition-opacity ${
+                menuOpen ? "opacity-0" : "opacity-100"
+              }`}
+            />
+            <span
+              className={`block w-6 h-0.5 bg-gray-800 transition-transform ${
+                menuOpen ? "-rotate-45 -translate-y-2" : ""
+              }`}
+            />
+          </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
+              <button
+                onClick={() => router.push("/stock-in/StockInPage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                ➕ Tạo phiếu nhập
+              </button>
+              <button
+                onClick={() => router.push("/")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🚀 StockFlow
+              </button>
+              <button
+                onClick={() => router.push("/inventory/inventoryPage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                📦 Xem tồn kho
+              </button>
+              <button
+                onClick={() => router.push("/subWarehouse/subWarehousePage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🏗️ Kho con
+              </button>
+              <button
+                onClick={() => router.push("/warehouse/warehousePage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🏭 Danh Sách Kho
+              </button>
+              <button
+                onClick={() =>
+                  router.push("/warehouse-transfer/warehouseTransferPage")
+                }
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🔄 Chuyển Kho
+              </button>
+              <button
+                onClick={() => router.push("/report/monthly")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                📊 Báo cáo tháng
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Toolbar */}
+      <div className="bg-white shadow-md rounded-2xl p-5 mb-6 flex flex-wrap gap-3 items-center border border-gray-100">
+        <input
+          type="text"
+          placeholder="🔍 Tìm kiếm phiếu xuất..."
+          className="border border-gray-300 rounded-lg px-4 py-2 flex-1 focus:ring-2 focus:ring-blue-400 outline-none"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+
+        <select
+          className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
+          value={sort}
+          onChange={(e) => setSort(e.target.value as "asc" | "desc")}
         >
-          ← Quay lại
+          <option value="desc">Mới nhất</option>
+          <option value="asc">Cũ nhất</option>
+        </select>
+
+        <button
+          className="bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 text-white px-5 py-2 rounded-lg shadow transition-all duration-300"
+          onClick={() => router.push("create")}
+        >
+          ➕ Thêm phiếu xuất
         </button>
 
-        {/* Search & Sort & Add & Delete Selected & Import Excel */}
-        <div className="flex gap-2 mb-4">
-          <input
-            type="text"
-            placeholder="Tìm kiếm..."
-            className="border p-2 flex-1"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <select
-            className="border p-2"
-            value={sort}
-            onChange={(e) => setSort(e.target.value as "asc" | "desc")}
-          >
-            <option value="desc">Mới nhất</option>
-            <option value="asc">Cũ nhất</option>
-          </select>
-          <button
-            className="bg-blue-500 text-white px-3 py-2 rounded"
-            onClick={() => router.push("create")}
-          >
-            Thêm phiếu xuất
-          </button>
-          <button
-            className="bg-red-500 text-white px-3 py-2 rounded"
-            onClick={handleDeleteSelected}
-          >
-            Xóa phiếu đã chọn
-          </button>
+        <button
+          className="bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-700 hover:to-rose-600 text-white px-5 py-2 rounded-lg shadow transition-all duration-300"
+          onClick={handleDeleteSelected}
+        >
+          🗑️ Xóa đã chọn
+        </button>
 
-          <input
-            type="file"
-            accept=".xlsx,.xls"
-            ref={fileInputRef}
-            style={{ display: "none" }}
-            onChange={handleImportExcel}
-          />
-          <button
-            className="bg-green-500 text-white px-3 py-2 rounded"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            Import Excel
-          </button>
-        </div>
+        {/* Hidden file input */}
+        <input
+          type="file"
+          accept=".xlsx,.xls"
+          ref={fileInputRef}
+          style={{ display: "none" }}
+          onChange={handleImportExcel}
+        />
 
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="min-w-full border border-gray-300">
-            <thead className="bg-gray-100">
-              <tr>
-                <th className="border px-3 py-2 text-center">
-                  <input
-                    type="checkbox"
-                    checked={
-                      selectedIds.length === currentStockOuts.length &&
-                      currentStockOuts.length > 0
-                    }
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        setSelectedIds(currentStockOuts.map((s) => s.stock_out_id));
-                      } else {
-                        setSelectedIds([]);
-                      }
-                    }}
-                  />
-                </th>
-                <th className="border px-3 py-2">ID</th>
-                <th className="border px-3 py-2">Sản phẩm</th>
-                <th className="border px-3 py-2">Kho</th>
-                <th className="border px-3 py-2">Số lượng</th>
-                <th className="border px-3 py-2">Ngày xuất</th>
-                <th className="border px-3 py-2">Store</th>
-                <th className="border px-3 py-2">Ghi chú</th>
-                <th className="border px-3 py-2">Hành động</th>
-              </tr>
-            </thead>
+        <button
+          className="bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-700 hover:to-emerald-600 text-white px-5 py-2 rounded-lg shadow transition-all duration-300"
+          onClick={() => fileInputRef.current?.click()}
+        >
+          📂 Import Excel
+        </button>
+      </div>
 
-            <tbody>
-              {currentStockOuts.map((s) => (
-                <tr key={s.stock_out_id} className="hover:bg-gray-50">
-                  <td className="border px-3 py-2 text-center">
+      {/* Table */}
+      <div className="overflow-x-auto bg-white shadow-lg rounded-2xl border border-gray-200">
+        <table className="min-w-full rounded-2xl overflow-hidden">
+          <thead className="bg-gradient-to-r from-blue-100 to-blue-200 text-blue-900 font-semibold text-sm uppercase tracking-wide">
+            <tr>
+              <th className="px-4 py-3 text-center border">✓</th>
+              <th className="px-4 py-3 border">ID</th>
+              <th className="px-4 py-3 border">Sản phẩm</th>
+              <th className="px-4 py-3 border">Kho</th>
+              <th className="px-4 py-3 border">Số lượng</th>
+              <th className="px-4 py-3 border">Ngày xuất</th>
+              <th className="px-4 py-3 border">Store</th>
+              <th className="px-4 py-3 border">Ghi chú</th>
+              <th className="px-4 py-3 border">Hành động</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {currentStockOuts.length > 0 ? (
+              currentStockOuts.map((s) => (
+                <tr
+                  key={s.stock_out_id}
+                  className="hover:bg-blue-50 transition-all duration-200 text-center"
+                >
+                  <td className="border px-3 py-2">
                     <input
                       type="checkbox"
                       checked={selectedIds.includes(s.stock_out_id)}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedIds([...selectedIds, s.stock_out_id]);
-                        } else {
-                          setSelectedIds(selectedIds.filter((id) => id !== s.stock_out_id));
-                        }
-                      }}
+                      onChange={(e) =>
+                        e.target.checked
+                          ? setSelectedIds([...selectedIds, s.stock_out_id])
+                          : setSelectedIds(
+                              selectedIds.filter((id) => id !== s.stock_out_id)
+                            )
+                      }
                     />
                   </td>
                   <td className="border px-3 py-2">{s.stock_out_id}</td>
                   <td className="border px-3 py-2">{s.product}</td>
                   <td className="border px-3 py-2">{s.warehouse ?? "-"}</td>
                   <td className="border px-3 py-2">{s.quantity}</td>
-                  <td className="border px-3 py-2">{new Date(s.date_out).toLocaleString()}</td>
+                  <td className="border px-3 py-2">
+                    {new Date(s.date_out).toLocaleString()}
+                  </td>
                   <td className="border px-3 py-2">{s.store ?? "-"}</td>
                   <td className="border px-3 py-2">{s.note ?? "-"}</td>
-                  <td className="border px-3 py-2 flex gap-1">
+                  <td className="border px-3 py-2 flex justify-center gap-3">
                     <button
-                      className="text-blue-500"
-                      onClick={() => router.push(`/stock-out/${s.stock_out_id}`)}
+                      className="text-blue-600 hover:text-blue-800 font-semibold transition"
+                      onClick={() =>
+                        router.push(`/stock-out/${s.stock_out_id}`)
+                      }
                     >
-                      Sửa
+                      ✏️ Sửa
                     </button>
                     <button
-                      className="text-red-500"
+                      className="text-red-600 hover:text-red-800 font-semibold transition"
                       onClick={() => handleDelete(s.stock_out_id)}
                     >
-                      Xóa
+                      🗑️ Xóa
                     </button>
                   </td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              ))
+            ) : (
+              <tr>
+                <td
+                  colSpan={9}
+                  className="text-center py-8 text-gray-500 text-lg"
+                >
+                  Không có dữ liệu phiếu xuất.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
 
-        {/* Pagination */}
-        <div className="mt-4 flex justify-center items-center gap-2">
+      {/* Pagination */}
+      <div className="mt-8 flex flex-col sm:flex-row justify-center items-center gap-4">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
-            className="px-2 py-1 border rounded"
+            className="px-3 py-1 border rounded-lg bg-white hover:bg-gray-100 disabled:opacity-40"
           >
             {"<"}
           </button>
@@ -306,32 +394,32 @@ export default function StockOutPage() {
           <button
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
-            className="px-2 py-1 border rounded"
+            className="px-3 py-1 border rounded-lg bg-white hover:bg-gray-100 disabled:opacity-40"
           >
             {">"}
           </button>
+        </div>
 
-          <div className="inline-flex items-center gap-2 ml-4">
-            <span>Đến trang</span>
-            <input
-              type="number"
-              min={1}
-              max={totalPages}
-              value={currentPage}
-              onChange={(e) => setCurrentPage(Number(e.target.value))}
-              className="border px-2 py-1 w-16"
-            />
-            <button
-              className="bg-blue-500 text-white px-2 py-1 rounded"
-              onClick={() => {
-                if (currentPage >= 1 && currentPage <= totalPages) {
-                  setCurrentPage(currentPage);
-                }
-              }}
-            >
-              OK
-            </button>
-          </div>
+        <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm">
+          <span className="text-sm text-gray-700">Đến trang</span>
+          <input
+            type="number"
+            min={1}
+            max={totalPages}
+            value={currentPage}
+            onChange={(e) => setCurrentPage(Number(e.target.value))}
+            className="border px-2 py-1 w-16 rounded"
+          />
+          <button
+            className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-lg transition"
+            onClick={() => {
+              if (currentPage >= 1 && currentPage <= totalPages) {
+                setCurrentPage(currentPage);
+              }
+            }}
+          >
+            OK
+          </button>
         </div>
       </div>
     </div>

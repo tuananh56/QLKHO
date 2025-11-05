@@ -19,12 +19,23 @@ export class ImportService {
 
     if (!rows.length) throw new BadRequestException('File Excel trống');
 
-    for (const row of rows) {
+    let successCount = 0;
+
+    for (const [index, row] of rows.entries()) {
+      console.log(`\n==== Row ${index + 1} raw data ====`);
+      console.log(row); // log dữ liệu gốc từ Excel
+
       const product_id = Number(row.product_id);
       const warehouse_id = Number(row.warehouse_id);
       const quantity = Number(row.quantity);
-      const manufacturer_id = row.manufacturer_id ? Number(row.manufacturer_id) : undefined;
+      const manufacturer_id = row.manufacturer_id
+        ? Number(row.manufacturer_id)
+        : undefined;
       const note = row.note ?? '';
+
+      console.log(
+        `Parsed values -> product_id: ${product_id}, warehouse_id: ${warehouse_id}, quantity: ${quantity}, manufacturer_id: ${manufacturer_id}, note: ${note}`,
+      );
 
       if (!product_id || !warehouse_id || !quantity) {
         console.warn('Bỏ qua dòng không hợp lệ:', row);
@@ -38,9 +49,11 @@ export class ImportService {
         from_manufacturer: manufacturer_id,
         note,
       });
+
+      successCount++;
     }
 
-    return { message: 'Import Excel stock-in thành công', total: rows.length };
+    return { message: 'Import Excel stock-in thành công', total: successCount };
   }
 
   // Hàm import stock-out

@@ -13,13 +13,14 @@ import {
   WarehouseTransfer,
 } from "@/services/warehousetransferService";
 import { getAllProducts, Product } from "@/services/productService";
+import { useRouter } from "next/navigation";
 
 export default function WarehouseTransferPage() {
   const [transfers, setTransfers] = useState<WarehouseTransfer[]>([]);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [subWarehouses, setSubWarehouses] = useState<SubWarehouse[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
-
+  const router = useRouter();
   const [formData, setFormData] = useState({
     productId: 0,
     fromWarehouseId: 0,
@@ -32,7 +33,7 @@ export default function WarehouseTransferPage() {
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 10;
-
+  const [menuOpen, setMenuOpen] = useState(false);
   // Search & Sort
   const [search, setSearch] = useState("");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
@@ -136,200 +137,284 @@ export default function WarehouseTransferPage() {
   };
 
   return (
-    <div className="p-4">
-      <button
-        onClick={() => (window.location.href = "http://localhost:4000/")}
-        className="bg-gray-500 text-white px-3 py-2 rounded hover:bg-gray-600 mb-4"
-      >
-        ⬅ Quay lại trang chính
-      </button>
+    <div className="p-6 bg-gradient-to-br from-blue-50 to-gray-100 min-h-screen">
+      {/* Header */}
+      <div className="flex justify-between items-center mb-8 bg-white p-5 rounded-2xl shadow-md border border-gray-200">
+        <h1 className="text-3xl font-extrabold flex items-center gap-3">
+          <span className="text-4xl">🔄</span>
+          <span className="bg-gradient-to-r from-blue-600 to-sky-400 bg-clip-text text-transparent drop-shadow-sm">
+            Chuyển sản phẩm từ kho chính sang kho con
+          </span>
+        </h1>
 
-      <h1 className="text-xl font-bold mb-4">
-        Chuyển sản phẩm từ kho chính sang kho con
-      </h1>
+        <div className="relative">
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="flex flex-col justify-center items-center w-10 h-10 bg-gray-200 rounded-lg hover:bg-gray-300 transition"
+          >
+            <span
+              className={`block w-6 h-0.5 bg-gray-800 mb-1 transition-transform ${
+                menuOpen ? "rotate-45 translate-y-2" : ""
+              }`}
+            />
+            <span
+              className={`block w-6 h-0.5 bg-gray-800 mb-1 transition-opacity ${
+                menuOpen ? "opacity-0" : "opacity-100"
+              }`}
+            />
+            <span
+              className={`block w-6 h-0.5 bg-gray-800 transition-transform ${
+                menuOpen ? "-rotate-45 -translate-y-2" : ""
+              }`}
+            />
+          </button>
 
-      {/* Search & Sort */}
-      <div className="flex space-x-4 mb-4">
+          {menuOpen && (
+            <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
+              <button
+                onClick={() => router.push("/stock-in/StockInPage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                ➕ Tạo phiếu nhập
+              </button>
+              <button
+                onClick={() => router.push("/stock-out/StockOutPage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                📤 Tạo phiếu xuất
+              </button>
+              <button
+                onClick={() => router.push("/inventory/inventoryPage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                📦 Xem tồn kho
+              </button>
+              <button
+                onClick={() => router.push("/subWarehouse/subWarehousePage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🏗️ Kho con
+              </button>
+              <button
+                onClick={() => router.push("/warehouse/warehousePage")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🏭 Danh Sách Kho
+              </button>
+              <button
+                onClick={() => router.push("/")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                🚀 StockFlow
+              </button>
+              <button
+                onClick={() => router.push("/report/monthly")}
+                className="block w-full text-left px-4 py-2 hover:bg-blue-50 transition"
+              >
+                📊 Báo cáo tháng
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Toolbar */}
+      <div className="bg-white shadow-md rounded-2xl p-5 mb-6 flex flex-wrap gap-3 items-center border border-gray-100">
         <input
           type="text"
-          placeholder="Tìm kiếm sản phẩm / kho..."
+          placeholder="🔍 Tìm kiếm sản phẩm / kho..."
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
             setCurrentPage(1);
           }}
-          className="border px-2 py-1 w-1/2"
+          className="border border-gray-300 rounded-lg px-4 py-2 flex-1 focus:ring-2 focus:ring-blue-400 outline-none"
         />
+
         <select
           value={sortOrder}
           onChange={(e) => setSortOrder(e.target.value as "asc" | "desc")}
-          className="border px-2 py-1"
+          className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 outline-none"
         >
           <option value="desc">Mới nhất → Cũ nhất</option>
           <option value="asc">Cũ nhất → Mới nhất</option>
         </select>
+
+        <button
+          className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg shadow transition-all duration-300"
+          onClick={() => setShowForm(true)}
+        >
+          ➕ Thêm chuyển kho
+        </button>
       </div>
 
-      <button
-        className="bg-blue-500 text-white px-3 py-2 rounded mb-4"
-        onClick={() => setShowForm(true)}
-      >
-        Thêm chuyển kho
-      </button>
-
+      {/* Form */}
       {showForm && (
-        <form
-          onSubmit={handleSubmit}
-          className="mb-4 p-4 border rounded space-y-2"
-        >
-          <div>
-            <label>Sản phẩm</label>
-            <select
-              value={formData.productId}
-              onChange={(e) =>
-                setFormData({ ...formData, productId: Number(e.target.value) })
-              }
-              className="border px-2 py-1 w-full"
-            >
-              <option value={0}>Chọn sản phẩm</option>
-              {products.map((p) => (
-                <option key={p.product_id} value={p.product_id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="bg-white shadow-lg rounded-2xl p-5 mb-6 border border-gray-200">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block font-medium mb-1">Sản phẩm</label>
+                <select
+                  value={formData.productId}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      productId: Number(e.target.value),
+                    })
+                  }
+                  className="border px-3 py-2 w-full rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+                >
+                  <option value={0}>Chọn sản phẩm</option>
+                  {products.map((p) => (
+                    <option key={p.product_id} value={p.product_id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          <div>
-            <label>Kho chính</label>
-            <select
-              value={formData.fromWarehouseId}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  fromWarehouseId: Number(e.target.value),
-                })
-              }
-              className="border px-2 py-1 w-full"
-            >
-              <option value={0}>Chọn kho chính</option>
-              {warehouses
-                .filter((w) => w.is_main)
-                .map((w) => (
-                  <option key={w.warehouse_id} value={w.warehouse_id}>
-                    {w.name}
-                  </option>
-                ))}
-            </select>
-          </div>
+              <div>
+                <label className="block font-medium mb-1">Kho chính</label>
+                <select
+                  value={formData.fromWarehouseId}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      fromWarehouseId: Number(e.target.value),
+                    })
+                  }
+                  className="border px-3 py-2 w-full rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+                >
+                  <option value={0}>Chọn kho chính</option>
+                  {warehouses
+                    .filter((w) => w.is_main)
+                    .map((w) => (
+                      <option key={w.warehouse_id} value={w.warehouse_id}>
+                        {w.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
 
-          <div>
-            <label>Kho con</label>
-            <select
-              value={formData.toSubWarehouseId}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  toSubWarehouseId: Number(e.target.value),
-                })
-              }
-              className="border px-2 py-1 w-full"
-            >
-              <option value={0}>Chọn kho con</option>
-              {subWarehouses.map((s) => (
-                <option key={s.sub_id} value={s.sub_id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </div>
+              <div>
+                <label className="block font-medium mb-1">Kho con</label>
+                <select
+                  value={formData.toSubWarehouseId}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      toSubWarehouseId: Number(e.target.value),
+                    })
+                  }
+                  className="border px-3 py-2 w-full rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+                >
+                  <option value={0}>Chọn kho con</option>
+                  {subWarehouses.map((s) => (
+                    <option key={s.sub_id} value={s.sub_id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          <div>
-            <label>Số lượng</label>
-            <input
-              type="number"
-              value={formData.quantity}
-              onChange={(e) =>
-                setFormData({ ...formData, quantity: Number(e.target.value) })
-              }
-              className="border px-2 py-1 w-full"
-            />
-          </div>
+              <div>
+                <label className="block font-medium mb-1">Số lượng</label>
+                <input
+                  type="number"
+                  value={formData.quantity}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      quantity: Number(e.target.value),
+                    })
+                  }
+                  className="border px-3 py-2 w-full rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+                />
+              </div>
 
-          <div>
-            <label>Ghi chú</label>
-            <input
-              type="text"
-              value={formData.note}
-              onChange={(e) =>
-                setFormData({ ...formData, note: e.target.value })
-              }
-              className="border px-2 py-1 w-full"
-            />
-          </div>
+              <div>
+                <label className="block font-medium mb-1">Ghi chú</label>
+                <input
+                  type="text"
+                  value={formData.note}
+                  onChange={(e) =>
+                    setFormData({ ...formData, note: e.target.value })
+                  }
+                  className="border px-3 py-2 w-full rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+                />
+              </div>
+            </div>
 
-          <div className="flex space-x-2">
-            <button
-              type="submit"
-              className="bg-green-500 text-white px-3 py-2 rounded"
-            >
-              Lưu
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              className="bg-gray-400 text-white px-3 py-2 rounded"
-            >
-              Hủy
-            </button>
-          </div>
-        </form>
+            <div className="flex gap-3 mt-4">
+              <button
+                type="submit"
+                className="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg shadow transition-all duration-300"
+              >
+                Lưu
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+                className="bg-gray-400 hover:bg-gray-500 text-white px-5 py-2 rounded-lg shadow transition-all duration-300"
+              >
+                Hủy
+              </button>
+            </div>
+          </form>
+        </div>
       )}
 
       {/* Table */}
-      <table className="w-full border-collapse border">
-        <thead>
-          <tr className="bg-gray-200">
-            <th className="border px-2 py-1">ID</th>
-            <th className="border px-2 py-1">Sản phẩm</th>
-            <th className="border px-2 py-1">Kho chính</th>
-            <th className="border px-2 py-1">Kho con</th>
-            <th className="border px-2 py-1">Số lượng</th>
-            <th className="border px-2 py-1">Ngày chuyển</th>
-            <th className="border px-2 py-1">Ghi chú</th>
-          </tr>
-        </thead>
-        <tbody>
-          {currentData.map((t) => (
-            <tr key={t.transfer_id}>
-              <td className="border px-2 py-1">{t.transfer_id}</td>
-              <td className="border px-2 py-1">{t.product.name}</td>
-              <td className="border px-2 py-1">{t.fromWarehouse.name}</td>
-              <td className="border px-2 py-1">{t.toSubWarehouse.name}</td>
-              <td className="border px-2 py-1">{t.quantity}</td>
-              <td className="border px-2 py-1">
-                {new Date(t.transfer_date).toLocaleString()}
-              </td>
-              <td className="border px-2 py-1">{t.note || "-"}</td>
-            </tr>
-          ))}
-          {currentData.length === 0 && (
+      <div className="overflow-x-auto bg-white shadow-lg rounded-2xl border border-gray-200">
+        <table className="min-w-full text-center border-collapse">
+          <thead className="bg-gradient-to-r from-blue-100 to-blue-200 text-blue-900 font-semibold">
             <tr>
-              <td colSpan={7} className="text-center py-2">
-                Không có dữ liệu
-              </td>
+              <th className="border px-4 py-2">ID</th>
+              <th className="border px-4 py-2">Sản phẩm</th>
+              <th className="border px-4 py-2">Kho chính</th>
+              <th className="border px-4 py-2">Kho con</th>
+              <th className="border px-4 py-2">Số lượng</th>
+              <th className="border px-4 py-2">Ngày chuyển</th>
+              <th className="border px-4 py-2">Ghi chú</th>
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {currentData.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="py-6 text-gray-500">
+                  Không có dữ liệu
+                </td>
+              </tr>
+            ) : (
+              currentData.map((t, idx) => (
+                <tr
+                  key={t.transfer_id}
+                  className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                >
+                  <td className="border px-4 py-2">{t.transfer_id}</td>
+                  <td className="border px-4 py-2">{t.product.name}</td>
+                  <td className="border px-4 py-2">{t.fromWarehouse.name}</td>
+                  <td className="border px-4 py-2">{t.toSubWarehouse.name}</td>
+                  <td className="border px-4 py-2">{t.quantity}</td>
+                  <td className="border px-4 py-2">
+                    {new Date(t.transfer_date).toLocaleString()}
+                  </td>
+                  <td className="border px-4 py-2">{t.note || "-"}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
 
       {/* Pagination */}
-      <div className="flex flex-col items-center mt-4 space-y-4">
-        <div className="flex items-center space-x-2">
+      <div className="flex flex-col items-center mt-6 gap-4">
+        <div className="flex items-center gap-2">
           <button
-            className="px-3 py-1 border rounded disabled:opacity-50"
             onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
+            className="px-3 py-1 border rounded disabled:opacity-50"
           >
             &lt;
           </button>
@@ -351,27 +436,27 @@ export default function WarehouseTransferPage() {
             )
           )}
           <button
-            className="px-3 py-1 border rounded disabled:opacity-50"
             onClick={() =>
               setCurrentPage((prev) => Math.min(prev + 1, totalPages))
             }
             disabled={currentPage === totalPages}
+            className="px-3 py-1 border rounded disabled:opacity-50"
           >
             &gt;
           </button>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm">
           <span>Đến trang</span>
           <input
             type="number"
             value={gotoPage}
             onChange={(e) => setGotoPage(Number(e.target.value))}
-            className="border px-2 py-1 w-16 text-center"
+            className="border px-2 py-1 w-16 text-center rounded"
           />
           <button
-            className="bg-blue-500 text-white px-3 py-1 rounded"
             onClick={handleGotoPage}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-lg transition"
           >
             OK
           </button>
